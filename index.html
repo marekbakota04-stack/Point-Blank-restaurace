@@ -1,0 +1,469 @@
+<title>Point Blank</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=DM+Sans:wght@400;500;600&family=DM+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: pasová "cestovní doklad" estetika. Modrá obálka pasu v hero, razítka zemí jako hlavní interaktivní prvek, patička s MRZ řádkem. */
+:root {
+  --bg: #F2F4F8;
+  --surface: #FFFFFF;
+  --ink: #0F1B33;
+  --muted: #53617B;
+  --line: #D6DCE7;
+  --accent: #2441E0;
+  --accent-ink: #FFFFFF;
+  --cover: #14235E;
+  --cover-ink: #F4F6FC;
+  --cover-muted: #B4BFE0;
+  --gold: #F2C14E;
+  --gold-ink: #14235E;
+  --stamp-l: 38%;
+  --font-display: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --font-body: "DM Sans", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "DM Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0B1020; --surface: #131B31; --ink: #E8ECF6; --muted: #9BA7C2; --line: #27314D;
+    --accent: #8CA0FF; --accent-ink: #0B1020; --cover: #16256A; --stamp-l: 72%;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0B1020; --surface: #131B31; --ink: #E8ECF6; --muted: #9BA7C2; --line: #27314D;
+  --accent: #8CA0FF; --accent-ink: #0B1020; --cover: #16256A; --stamp-l: 72%;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  background: var(--bg); color: var(--ink);
+  font-family: var(--font-body); font-size: 17px; line-height: 1.6;
+  margin: 0;
+}
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 30; background: var(--bg); }
+h1, h2, h3 { font-family: var(--font-display); line-height: 1.08; margin: 0; text-wrap: balance; letter-spacing: -0.015em; }
+p { margin: 0; }
+a { color: var(--accent); }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
+.wrap {
+  max-width: 1120px; margin-inline: auto;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+section { scroll-margin-top: 7.5rem; }
+.pad { padding-block: clamp(3.5rem, 8vw, 6rem); }
+.eyebrow { font-family: var(--font-mono); font-size: 0.78rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
+.lead { font-size: 1.15rem; color: var(--muted); max-width: 62ch; }
+.sec-head { display: grid; gap: 0.9rem; margin-bottom: 2.5rem; }
+.sec-head h2 { font-size: clamp(2rem, 4.5vw, 3rem); font-weight: 700; max-width: 20ch; }
+
+/* Navigace */
+.nav { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 20; background: var(--bg); border-bottom: 1px solid var(--line); }
+.nav-in { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem 1.5rem; flex-wrap: wrap; padding-block: 0.7rem; }
+.logo { font-family: var(--font-display); font-weight: 800; font-size: 1.35rem; color: var(--ink); text-decoration: none; display: inline-flex; align-items: center; gap: 0.5rem; letter-spacing: -0.02em; }
+.logo i { width: 1.05rem; height: 1.05rem; border-radius: 50%; border: 3px solid var(--accent); position: relative; display: inline-block; }
+.logo i::after { content: ""; position: absolute; inset: 3px; background: var(--accent); border-radius: 50%; }
+.nav ul { list-style: none; display: flex; gap: 1.3rem; margin: 0; padding: 0; overflow-x: auto; order: 3; width: 100%; scrollbar-width: none; }
+.nav ul::-webkit-scrollbar { display: none; }
+.nav ul a { color: var(--muted); text-decoration: none; font-size: 0.93rem; font-weight: 500; white-space: nowrap; padding-block: 0.25rem; }
+.nav ul a:hover { color: var(--ink); }
+@media (min-width: 900px) { .nav ul { order: 0; width: auto; } }
+.btn { display: inline-flex; align-items: center; justify-content: center; font: 600 1rem var(--font-body); padding: 0.8rem 1.4rem; border-radius: 999px; border: 2px solid transparent; text-decoration: none; cursor: pointer; transition: transform 0.15s ease; }
+.btn:hover { transform: translateY(-2px); }
+.btn-primary { background: var(--accent); color: var(--accent-ink); }
+.btn-gold { background: var(--gold); color: var(--gold-ink); }
+.btn-ghost { border-color: currentColor; background: transparent; color: inherit; }
+.nav .btn { padding: 0.5rem 1.1rem; font-size: 0.92rem; }
+
+/* Hero */
+.hero { background: var(--cover); color: var(--cover-ink); overflow: hidden; }
+.hero-in { display: grid; gap: 3rem; padding-block: clamp(3rem, 7vw, 5.5rem); align-items: center; }
+@media (min-width: 900px) { .hero-in { grid-template-columns: 1.35fr 1fr; } }
+.hero .eyebrow { color: var(--gold); }
+.hero h1 { font-size: clamp(2.5rem, 6.2vw, 4.6rem); font-weight: 800; margin: 1rem 0 1.4rem; }
+.hero h1 em { font-style: normal; color: var(--gold); }
+.hero p.sub { font-size: 1.15rem; color: var(--cover-muted); max-width: 52ch; }
+.cta-row { display: flex; flex-wrap: wrap; gap: 0.8rem; margin-top: 2rem; }
+.facts { display: flex; flex-wrap: wrap; gap: 0.5rem 2.2rem; margin-top: 2.5rem; padding-top: 1.5rem; border-top: 1px solid rgba(255,255,255,0.18); }
+.facts div { display: grid; gap: 0.1rem; min-width: 0; }
+.facts b { font-family: var(--font-display); font-size: 1.5rem; font-weight: 700; }
+.facts span { font-size: 0.85rem; color: var(--cover-muted); }
+
+/* Karta pasu v hero */
+.passport { justify-self: center; width: min(100%, 330px); transform: rotate(2.5deg); background: #1B2D75; border: 1px solid rgba(255,255,255,0.22); border-radius: 18px; padding: 1.4rem; box-shadow: 0 24px 50px rgba(0,0,0,0.35); }
+.passport h3 { font-size: 1.1rem; letter-spacing: 0.18em; text-transform: uppercase; color: var(--gold); font-family: var(--font-mono); font-weight: 500; }
+.passport small { display: block; font-family: var(--font-mono); font-size: 0.7rem; color: var(--cover-muted); margin-top: 0.2rem; }
+.mini-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.7rem; margin-top: 1.2rem; }
+.mini { aspect-ratio: 1; border-radius: 50%; border: 2px solid var(--gold); display: grid; place-items: center; text-align: center; font-family: var(--font-mono); font-size: 0.62rem; letter-spacing: 0.04em; text-transform: uppercase; color: var(--gold); line-height: 1.1; padding: 0.3rem; }
+.mini:nth-child(2) { transform: rotate(-9deg); } .mini:nth-child(3) { transform: rotate(6deg); }
+.mini:nth-child(4) { transform: rotate(8deg); } .mini:nth-child(5) { transform: rotate(-5deg); }
+.mini.empty { border: 2px dashed rgba(255,255,255,0.28); color: transparent; transform: none; }
+
+/* Koncept */
+.cols { display: grid; gap: 1.2rem; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); }
+.tile { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 1.5rem; display: grid; gap: 0.5rem; align-content: start; min-width: 0; }
+.tile h3 { font-size: 1.25rem; font-weight: 700; }
+.tile p { color: var(--muted); font-size: 0.97rem; }
+.tile .eyebrow { color: var(--accent); }
+.quote { margin-top: 3rem; padding-left: 1.4rem; border-left: 4px solid var(--accent); font-family: var(--font-display); font-size: clamp(1.4rem, 3vw, 2rem); font-weight: 600; line-height: 1.25; max-width: 32ch; text-wrap: balance; }
+
+/* 12 zemí */
+.world { display: grid; gap: 1.5rem; }
+@media (min-width: 900px) { .world { grid-template-columns: 1.1fr 1fr; align-items: start; } }
+.stamps { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 0.8rem; }
+.stamp { --c: hsl(var(--h) 68% var(--stamp-l)); aspect-ratio: 1; border-radius: 50%; border: 3px double var(--c); background: transparent; color: var(--c); font-family: var(--font-mono); font-size: 0.72rem; letter-spacing: 0.06em; text-transform: uppercase; cursor: pointer; display: grid; place-content: center; gap: 0.1rem; text-align: center; padding: 0.4rem; transition: transform 0.18s ease, background 0.18s ease; }
+.stamp b { font-family: var(--font-display); font-size: 1.5rem; font-weight: 700; letter-spacing: 0; line-height: 1; }
+.stamp:nth-child(odd) { transform: rotate(-4deg); } .stamp:nth-child(even) { transform: rotate(3deg); }
+.stamp:hover { transform: rotate(0) scale(1.05); }
+.stamp[aria-pressed="true"] { background: var(--c); color: var(--bg); transform: rotate(0) scale(1.05); }
+.detail { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: clamp(1.3rem, 3vw, 2rem); display: grid; gap: 1.2rem; min-width: 0; position: sticky; top: 7.5rem; }
+.detail h3 { font-size: clamp(1.8rem, 4vw, 2.5rem); font-weight: 800; color: hsl(var(--h, 230) 68% var(--stamp-l)); }
+.detail dl { margin: 0; display: grid; gap: 0.9rem; }
+.detail dt { font-family: var(--font-mono); font-size: 0.74rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+.detail dd { margin: 0.1rem 0 0; font-size: 1.05rem; }
+.note { font-size: 0.85rem; color: var(--muted); }
+
+/* Nabídka */
+.offer { display: grid; gap: 1.2rem; }
+@media (min-width: 900px) { .offer { grid-template-columns: 1.2fr 1fr; } }
+.feature { background: var(--cover); color: var(--cover-ink); border-radius: 18px; padding: clamp(1.5rem, 3vw, 2.3rem); display: grid; gap: 1rem; align-content: start; }
+.feature .eyebrow { color: var(--gold); }
+.feature h3 { font-size: clamp(1.7rem, 3.5vw, 2.4rem); font-weight: 700; }
+.feature p { color: var(--cover-muted); }
+.price { font-family: var(--font-display); font-size: clamp(2.2rem, 5vw, 3.4rem); font-weight: 800; color: var(--gold); line-height: 1; }
+.price small { font-size: 1rem; font-weight: 500; color: var(--cover-muted); margin-left: 0.4rem; }
+.stack { display: grid; gap: 1.2rem; }
+.stack .tile { height: 100%; }
+
+/* Gastro pas */
+.pass-band { background: var(--surface); border-block: 1px solid var(--line); }
+.pass-grid { display: grid; gap: 2.5rem; align-items: center; }
+@media (min-width: 900px) { .pass-grid { grid-template-columns: 1fr 1fr; } }
+.steps { list-style: none; counter-reset: s; margin: 1.5rem 0 0; padding: 0; display: grid; gap: 0.8rem; }
+.steps li { counter-increment: s; display: grid; grid-template-columns: 2.2rem 1fr; gap: 0.8rem; align-items: start; }
+.steps li::before { content: counter(s); width: 2.2rem; height: 2.2rem; border-radius: 50%; background: var(--accent); color: var(--accent-ink); display: grid; place-items: center; font-family: var(--font-mono); font-size: 0.85rem; }
+.journey { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 1.5rem; }
+.journey span { font-size: 0.88rem; padding: 0.35rem 0.8rem; border: 1px solid var(--line); border-radius: 999px; background: var(--bg); }
+
+/* Formuláře */
+.split { display: grid; gap: 2rem; }
+@media (min-width: 900px) { .split { grid-template-columns: 1fr 1.1fr; align-items: start; } }
+form { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: clamp(1.2rem, 3vw, 2rem); display: grid; gap: 1rem; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+form .full { grid-column: 1 / -1; }
+@media (max-width: 520px) { form { grid-template-columns: 1fr; } }
+label { display: grid; gap: 0.35rem; font-size: 0.88rem; font-weight: 600; min-width: 0; }
+input, select, textarea { font: 400 1rem var(--font-body); color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 0.7rem 0.8rem; width: 100%; min-width: 0; }
+textarea { min-height: 5.5rem; resize: vertical; }
+.result { grid-column: 1 / -1; padding: 1rem 1.2rem; border-radius: 12px; background: var(--bg); border: 1px dashed var(--accent); font-size: 0.95rem; }
+.result[hidden] { display: none !important; }
+.ticks { list-style: none; padding: 0; margin: 1.5rem 0 0; display: grid; gap: 0.6rem; }
+.ticks li { padding-left: 1.6rem; position: relative; }
+.ticks li::before { content: ""; position: absolute; left: 0; top: 0.62em; width: 0.9rem; height: 2px; background: var(--accent); }
+
+/* Udržitelnost */
+.green { background: var(--surface); border-block: 1px solid var(--line); }
+
+/* Tým + kontakt */
+.team { display: flex; flex-wrap: wrap; gap: 0.7rem; margin-top: 1rem; }
+.team span { padding: 0.55rem 1.1rem; background: var(--surface); border: 1px solid var(--line); border-radius: 999px; font-weight: 500; }
+.contact { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); margin-top: 2rem; }
+.contact .tile a { color: var(--ink); font-weight: 600; overflow-wrap: anywhere; }
+
+/* Patička */
+footer { background: var(--cover); color: var(--cover-muted); padding-block: 2.5rem; font-size: 0.88rem; }
+footer .wrap { display: grid; gap: 1rem; }
+.mrz { font-family: var(--font-mono); font-size: clamp(0.58rem, 2.2vw, 0.85rem); letter-spacing: 0.06em; color: var(--cover-ink); opacity: 0.85; overflow-x: auto; white-space: nowrap; line-height: 1.5; }
+
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; } }
+</style>
+
+<header class="nav">
+  <div class="wrap nav-in">
+    <a class="logo" href="#top" aria-label="Point Blank, na začátek stránky"><i></i>Point Blank</a>
+    <ul>
+      <li><a href="#koncept">Koncept</a></li>
+      <li><a href="#zeme">12 zemí</a></li>
+      <li><a href="#nabidka">Nabídka</a></li>
+      <li><a href="#pas">Gastro Pas</a></li>
+      <li><a href="#catering">Catering</a></li>
+      <li><a href="#udrzitelnost">Udržitelnost</a></li>
+      <li><a href="#kontakt">Kontakt</a></li>
+    </ul>
+    <a class="btn btn-primary" href="#rezervace">Rezervace</a>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero">
+    <div class="wrap hero-in">
+      <div>
+        <p class="eyebrow">Tematická restaurace · Praha · otevíráme 1. 9. 2027</p>
+        <h1>Procestujte svět za <em>12 měsíců</em> na jednom místě v Praze.</h1>
+        <p class="sub">Každý měsíc jiná země. Mění se jídelní lístek, výzdoba, hudba i oblečení personálu. Vy se jen posadíte ke stolu a vyrazíte na cestu.</p>
+        <div class="cta-row">
+          <a class="btn btn-gold" href="#rezervace">Rezervovat stůl</a>
+          <a class="btn btn-ghost" href="#zeme">Projít 12 zemí</a>
+        </div>
+        <div class="facts">
+          <div><b>12 zemí</b><span>během jednoho roku</span></div>
+          <div><b>650–1 200 Kč</b><span>degustační menu na osobu</span></div>
+          <div><b>Břehová 2–4</b><span>u Čechova mostu</span></div>
+        </div>
+      </div>
+      <div class="passport" aria-hidden="true">
+        <h3>Gastro Pas</h3>
+        <small>POINT BLANK s.r.o. · č. 000001</small>
+        <div class="mini-grid">
+          <div class="mini">Česko<br>1</div><div class="mini">Německo<br>2</div><div class="mini">Rakousko<br>3</div>
+          <div class="mini">Belgie<br>4</div><div class="mini">Slovensko<br>5</div><div class="mini empty">.</div>
+          <div class="mini empty">.</div><div class="mini empty">.</div><div class="mini empty">.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="koncept" class="pad">
+    <div class="wrap">
+      <div class="sec-head">
+        <p class="eyebrow">Koncept</p>
+        <h2>Restaurace, která se každý měsíc přestěhuje do jiné země</h2>
+        <p class="lead">Point Blank spojuje restauraci a catering s poznáváním kultur. Nejde jen o jídlo. Chceme, abyste odešli s příběhem, který se k pokrmu váže.</p>
+      </div>
+      <div class="cols">
+        <article class="tile"><p class="eyebrow">Mění se</p><h3>Jídelní lístek</h3><p>Tradiční pokrmy, dezerty a nápoje vybrané země, s doporučeným párováním nápojů.</p></article>
+        <article class="tile"><p class="eyebrow">Mění se</p><h3>Interiér</h3><p>Dekorace a osvětlení se každý měsíc přestaví podle aktuální země.</p></article>
+        <article class="tile"><p class="eyebrow">Mění se</p><h3>Hudba</h3><p>Hraje to, co byste slyšeli na ulicích země, kterou zrovna navštěvujete.</p></article>
+        <article class="tile"><p class="eyebrow">Mění se</p><h3>Personál</h3><p>Obsluha nosí tradiční oděv regionu a umí vyprávět historii servírovaných jídel.</p></article>
+      </div>
+      <p class="quote">Chceme, aby lidé nechodili jen za jídlem, ale také za novými zážitky a poznáváním kulturních tradic.</p>
+    </div>
+  </section>
+
+  <section id="zeme" class="pad" style="padding-top:0">
+    <div class="wrap">
+      <div class="sec-head">
+        <p class="eyebrow">Dvanáct razítek v pase</p>
+        <h2>Kam se vydáme?</h2>
+        <p class="lead">Klepněte na razítko a podívejte se, co můžete v dané zemi očekávat.</p>
+      </div>
+      <div class="world">
+        <div class="stamps" id="stamps" role="group" aria-label="Seznam 12 zemí"></div>
+        <aside class="detail" id="detail" aria-live="polite"></aside>
+      </div>
+      <p class="note" style="margin-top:1.5rem">Ukázková nabídka. Konkrétní menu vzniká 3–4 týdny před každým tematickým měsícem, včetně testovacího vaření a interní ochutnávky. Čísla razítek odpovídají pořadí zemí v podnikatelském plánu.</p>
+    </div>
+  </section>
+
+  <section id="nabidka" class="pad pass-band">
+    <div class="wrap">
+      <div class="sec-head">
+        <p class="eyebrow">Nabídka</p>
+        <h2>Co si u nás můžete objednat</h2>
+      </div>
+      <div class="offer">
+        <article class="feature">
+          <p class="eyebrow">Degustační zážitek</p>
+          <h3>Degustační menu</h3>
+          <p>Několik menších chodů, které vám umožní ochutnat více tradičních specialit jedné země. Cena se liší podle náročnosti surovin a příprav.</p>
+          <p class="price">650–1 200 Kč<small>na osobu</small></p>
+          <a class="btn btn-gold" href="#rezervace" style="justify-self:start">Rezervovat degustaci</a>
+        </article>
+        <div class="stack">
+          <article class="tile"><h3>Hlavní jídla a dezerty</h3><p>Regionální speciality a tradiční sladké pokrmy podle aktuálního měsíce.</p></article>
+          <article class="tile"><h3>Nápoje</h3><p>Nealkoholické, alkoholické i regionální nápoje s doporučeným párováním k jídlům.</p></article>
+          <article class="tile"><h3>Informační karty</h3><p>K vybraným pokrmům dostanete kartu s původem jídla, tradičním postupem a kulturním významem.</p></article>
+          <article class="tile"><h3>Jídlo s sebou a rozvoz</h3><p>Chuť cizí země si odnesete domů nebo vám ji přivezeme.</p></article>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="pas" class="pad">
+    <div class="wrap pass-grid">
+      <div>
+        <p class="eyebrow">Věrnostní program</p>
+        <h2 style="font-size:clamp(2rem,4.5vw,3rem);font-weight:700;margin:0.9rem 0 1rem">Gastro Pas: sbírejte razítka</h2>
+        <p class="lead">Za každou návštěvu dostanete do pasu razítko. Po dosažení stanoveného počtu návštěv čeká sleva nebo drobný bonus. Pro štamgasty, kteří se vrací každý měsíc, chystáme předplatné „Paspas za gastronomií“.</p>
+        <div class="journey" aria-label="Cesta hosta">
+          <span>Online rezervace</span><span>Uvítací rituál</span><span>Menu od obsluhy v kroji</span><span>Servírování s výkladem</span><span>Tradiční přípitek</span><span>Pozvánka na příští měsíc</span>
+        </div>
+      </div>
+      <ol class="steps">
+        <li><div><b>Navštivte restauraci</b><br><span class="note" style="font-size:0.95rem">Zarezervujte stůl online a přijďte ochutnat aktuální zemi.</span></div></li>
+        <li><div><b>Získejte razítko</b><br><span class="note" style="font-size:0.95rem">Každá návštěva přidá razítko do sběratelského Gastro Pasu.</span></div></li>
+        <li><div><b>Odemkněte odměnu</b><br><span class="note" style="font-size:0.95rem">Slevu nebo bonus dostanete po dosažení stanoveného počtu návštěv.</span></div></li>
+        <li><div><b>Darujte zážitek</b><br><span class="note" style="font-size:0.95rem">Značkové dárkové poukazy potěší každého cestovatele.</span></div></li>
+      </ol>
+    </div>
+  </section>
+
+  <section id="catering" class="pad pass-band">
+    <div class="wrap split">
+      <div>
+        <p class="eyebrow">Catering a akce</p>
+        <h2 style="font-size:clamp(2rem,4.5vw,3rem);font-weight:700;margin:0.9rem 0 1rem">Cestu po světě přivezeme i k vám</h2>
+        <p class="lead">Tematický catering pro soukromé oslavy, firemní večírky a teambuildingy. Připravíme cenovou nabídku podle počtu hostů, místa, menu a rozsahu obsluhy.</p>
+        <ul class="ticks">
+          <li>Firemní večírky a teambuildingy s cestovatelskou tematikou</li>
+          <li>Soukromé oslavy a společenské akce</li>
+          <li>Mobilní catering s dovozem a kompletní realizací u klienta</li>
+          <li>Po potvrzení objednávky dohodneme zálohu, harmonogram a dopravu</li>
+        </ul>
+      </div>
+      <form id="cateringForm" novalidate>
+        <label class="full">Jméno nebo firma<input id="c-name" required autocomplete="organization"></label>
+        <label>E-mail<input id="c-mail" type="email" required autocomplete="email"></label>
+        <label>Počet hostů<input id="c-guests" type="number" min="1" max="1000" value="30" required></label>
+        <label>Typ akce<select id="c-type"><option>Firemní večírek</option><option>Teambuilding</option><option>Soukromá oslava</option><option>Jiná akce</option></select></label>
+        <label>Tematická země<select id="c-country"></select></label>
+        <label class="full">Zpráva<textarea id="c-msg" placeholder="Datum, místo konání, speciální požadavky"></textarea></label>
+        <button class="btn btn-primary full" type="submit">Poslat poptávku</button>
+        <div class="result" id="c-result" role="status" hidden></div>
+      </form>
+    </div>
+  </section>
+
+  <section id="udrzitelnost" class="pad">
+    <div class="wrap">
+      <div class="sec-head">
+        <p class="eyebrow">Zelený start-up</p>
+        <h2>Udržitelnost je součástí každodenního provozu</h2>
+        <p class="lead">Podporujeme zelený, udržitelný a chytrý cestovní ruch. Každé opatření chceme měřit, aby nezůstalo jen sloganem.</p>
+      </div>
+      <div class="cols" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr))">
+        <article class="tile"><p class="eyebrow">Suroviny a odpad</p><h3>Lokální a sezónní</h3><p>Nakupujeme sezónně a lokálně, kde to dovolí autenticita menu. Plánujeme zásoby podle rezervací, třídíme odpad a omezujeme jednorázové plasty.</p></article>
+        <article class="tile"><p class="eyebrow">Energie a voda</p><h3>Šetrný provoz</h3><p>Energeticky účinné spotřebiče, LED osvětlení a úsporné perlátory. Spotřebu pravidelně sledujeme.</p></article>
+        <article class="tile"><p class="eyebrow">Mobilita</p><h3>Pěšky a MHD</h3><p>Hosty informujeme o dostupnosti MHD. Cateringové trasy spojujeme, aby jízd bylo co nejméně.</p></article>
+        <article class="tile"><p class="eyebrow">Kultura a lidé</p><h3>Respekt bez stereotypů</h3><p>Menu tvoříme s lidmi, kteří mají k dané kuchyni odborný nebo osobní vztah. Zaměstnancům zajišťujeme školení a férové podmínky.</p></article>
+        <article class="tile"><p class="eyebrow">Chytrá řešení</p><h3>Digitálně a bez papíru</h3><p>Online rezervace, digitální jídelní lístky a elektronické účtenky na vyžádání omezují tisk i plýtvání.</p></article>
+      </div>
+    </div>
+  </section>
+
+  <section id="rezervace" class="pad pass-band">
+    <div class="wrap split">
+      <div>
+        <p class="eyebrow">Rezervace stolu</p>
+        <h2 style="font-size:clamp(2rem,4.5vw,3rem);font-weight:700;margin:0.9rem 0 1rem">Zajistěte si místo u stolu</h2>
+        <p class="lead">Restaurace se otevírá 1. září 2027. Vyberte datum, čas a počet hostů. O potvrzení rezervace vás budeme informovat e-mailem.</p>
+        <p class="note" style="margin-top:1.2rem">Otevírací dobu zveřejníme před zahájením provozu.</p>
+      </div>
+      <form id="resForm" novalidate>
+        <label class="full">Jméno<input id="r-name" required autocomplete="name"></label>
+        <label>E-mail<input id="r-mail" type="email" required autocomplete="email"></label>
+        <label>Počet hostů<input id="r-guests" type="number" min="1" max="20" value="2" required></label>
+        <label>Datum<input id="r-date" type="date" min="2027-09-01" value="2027-09-03" required></label>
+        <label>Čas<input id="r-time" type="time" value="19:00" required></label>
+        <label class="full">Poznámka<textarea id="r-msg" placeholder="Alergie, oslava, degustační menu…"></textarea></label>
+        <button class="btn btn-primary full" type="submit">Rezervovat</button>
+        <div class="result" id="r-result" role="status" hidden></div>
+      </form>
+    </div>
+  </section>
+
+  <section id="kontakt" class="pad">
+    <div class="wrap">
+      <div class="sec-head">
+        <p class="eyebrow">O nás a kontakt</p>
+        <h2>Tým Point Blank</h2>
+        <p class="lead">Podnikatelský záměr vytvořili studenti Slezské univerzity v Karviné v rámci projektu zaměřeného na zelený, udržitelný a chytrý cestovní ruch.</p>
+        <div class="team">
+          <span>Marek Bakota</span><span>Jiří Celárek</span><span>Vincent Hlaváč</span><span>Adrian Beneš</span><span>Jiří Sedmidubský</span><span>Alžběta Kobylíková</span><span>Ondřej Piekar</span>
+        </div>
+      </div>
+      <div class="contact">
+        <div class="tile"><p class="eyebrow">Adresa</p><p><b>Point Blank s.r.o.</b><br>Břehová 2–4, Praha<br><span class="note">U Čechova mostu, v docházkové vzdálenosti od centra</span></p></div>
+        <div class="tile"><p class="eyebrow">Telefon</p><p><a href="tel:+420771316689">+420 771 316 689</a></p></div>
+        <div class="tile"><p class="eyebrow">E-mail</p><p><a href="mailto:Pointblank@gmail.com">Pointblank@gmail.com</a></p></div>
+        <div class="tile"><p class="eyebrow">Web</p><p><b>www.pointblank.cz</b></p></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="mrz" aria-hidden="true">P&lt;CZE&lt;POINT&lt;BLANK&lt;&lt;GASTRO&lt;PAS&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;<br>0109202712CZE2709010M&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;12</div>
+    <p>© Point Blank s.r.o. Školní projekt, Slezská univerzita v Karviné. Podnikatelský záměr, restaurace zatím neexistuje.</p>
+    <p>Funded by the European Union. Views and opinions expressed are however those of the author(s) only and do not necessarily reflect those of the European Union or the granting authority. Project reference number: 2025-1-SK01-KA220-HED-000362455.</p>
+  </div>
+</footer>
+
+<script>
+const COUNTRIES = [
+  { n: "Česko", h: 220, dish: "Svíčková na smetaně s houskovým knedlíkem", dessert: "Ovocné knedlíky", drink: "Ležák z menšího pivovaru", vibe: "Lidová hudba a swing, personál v krojích." },
+  { n: "Německo", h: 40, dish: "Pečené vepřové koleno s kysaným zelím", dessert: "Schwarzwaldský dort", drink: "Riesling nebo pšeničné pivo v tupláku", vibe: "Dechovka a berlínská elektronika, tradiční vesty a dirndly." },
+  { n: "Rakousko", h: 0, dish: "Vídeňský řízek s bramborovým salátem", dessert: "Kaiserschmarrn", drink: "Grüner Veltliner", vibe: "Valčíky a Mozart, atmosféra vídeňské kavárny." },
+  { n: "Belgie", h: 48, dish: "Mušle s hranolky", dessert: "Belgická vafle s čokoládou", drink: "Belgické pivo", vibe: "Jazz a šanson, bistro s cihlovými stěnami." },
+  { n: "Slovensko", h: 205, dish: "Bryndzové halušky se slaninou", dessert: "Parené buchty", drink: "Slovenské víno", vibe: "Folklor a fujara, vyšívané kroje." },
+  { n: "USA", h: 355, dish: "Pomalu pečená BBQ žebra", dessert: "Cheesecake New York", drink: "Craft pivo nebo bourbon", vibe: "Blues a jazz, atmosféra amerického dineru." },
+  { n: "Irsko", h: 140, dish: "Irish stew se soda bread", dessert: "Jablečný koláč s vanilkovým krémem", drink: "Stout", vibe: "Folk a housle, útulná hospoda." },
+  { n: "Japonsko", h: 345, dish: "Ramen a výběr sushi", dessert: "Mochi", drink: "Matcha nebo saké", vibe: "Papírové lucerny a tiché koto, personál v tradičním oděvu." },
+  { n: "Norsko", h: 195, dish: "Pečený losos s koprem", dessert: "Vafle s hnědým sýrem", drink: "Aquavit", vibe: "Skandinávský minimalismus, svíčky a dřevo." },
+  { n: "Skotsko", h: 160, dish: "Haggis s neeps a tatties", dessert: "Cranachan", drink: "Single malt whisky", vibe: "Dudy a kilty, kostkované vzory." },
+  { n: "Polsko", h: 10, dish: "Pierogi s tvarohem a bramborami", dessert: "Sernik", drink: "Bylinná vodka nebo kompot", vibe: "Polský folk, barevné lidové vzory." },
+  { n: "Čína", h: 15, dish: "Dim sum a kuře kung-pao", dessert: "Sezamové kuličky", drink: "Výběr čajů", vibe: "Červené lampiony a tradiční nástroje." }
+];
+
+const stampsEl = document.getElementById("stamps");
+const detailEl = document.getElementById("detail");
+
+function showCountry(i) {
+  const c = COUNTRIES[i];
+  detailEl.style.setProperty("--h", c.h);
+  detailEl.innerHTML =
+    '<div><p class="eyebrow">Razítko č. ' + (i + 1) + ' z 12</p><h3>' + c.n + '</h3></div>' +
+    '<dl>' +
+    '<div><dt>Hlavní jídlo</dt><dd>' + c.dish + '</dd></div>' +
+    '<div><dt>Dezert</dt><dd>' + c.dessert + '</dd></div>' +
+    '<div><dt>Nápoj</dt><dd>' + c.drink + '</dd></div>' +
+    '<div><dt>Atmosféra</dt><dd>' + c.vibe + '</dd></div>' +
+    '</dl>' +
+    '<a class="btn btn-primary" href="#rezervace" style="justify-self:start">Rezervovat stůl</a>';
+  stampsEl.querySelectorAll(".stamp").forEach(function (b, k) {
+    b.setAttribute("aria-pressed", k === i ? "true" : "false");
+  });
+}
+
+COUNTRIES.forEach(function (c, i) {
+  const b = document.createElement("button");
+  b.type = "button";
+  b.className = "stamp";
+  b.style.setProperty("--h", c.h);
+  b.setAttribute("aria-pressed", "false");
+  b.innerHTML = "<b>" + (i + 1) + "</b><span>" + c.n + "</span>";
+  b.addEventListener("click", function () { showCountry(i); });
+  stampsEl.appendChild(b);
+});
+showCountry(0);
+
+const cc = document.getElementById("c-country");
+cc.innerHTML = '<option value="">Podle domluvy</option>' + COUNTRIES.map(function (c) { return "<option>" + c.n + "</option>"; }).join("");
+
+function esc(s) { return String(s).replace(/[&<>"]/g, function (m) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[m]; }); }
+
+function wire(formId, resultId, build) {
+  const f = document.getElementById(formId), r = document.getElementById(resultId);
+  f.addEventListener("submit", function (e) {
+    e.preventDefault();
+    if (!f.checkValidity()) {
+      f.reportValidity();
+      return;
+    }
+    r.innerHTML = build();
+    r.hidden = false;
+  });
+}
+
+wire("cateringForm", "c-result", function () {
+  const v = function (id) { return esc(document.getElementById(id).value); };
+  return "<b>Ukázkový formulář.</b> V tomto školním projektu se poptávka neodesílá. Vyplnili jste: " +
+    v("c-type") + ", " + v("c-guests") + " hostů, téma " + (v("c-country") || "podle domluvy") + ", kontakt " + v("c-mail") + ".";
+});
+wire("resForm", "r-result", function () {
+  const v = function (id) { return esc(document.getElementById(id).value); };
+  return "<b>Ukázkový formulář.</b> V tomto školním projektu se rezervace neodesílá. Vyplnili jste: " +
+    v("r-date") + " v " + v("r-time") + ", " + v("r-guests") + " hostů, na jméno " + v("r-name") + ".";
+});
+</script>
